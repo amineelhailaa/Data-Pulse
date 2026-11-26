@@ -15,6 +15,7 @@ import { ThemeToggle } from "./components/ThemeToggle";
 import { TradeEnergyPanel } from "./components/TradeEnergyPanel";
 import { useTheme } from "./hooks/useTheme";
 import type {
+  AiConfigResponse,
   AiSummaryResponse,
   CkanDataset,
   FxRate,
@@ -46,6 +47,7 @@ export function App() {
   const [marketIndices, setMarketIndices] = useState<MarketIndex[]>([]);
   const [datasets, setDatasets] = useState<CkanDataset[]>([]);
   const [runs, setRuns] = useState<PipelineRun[]>([]);
+  const [aiConfig, setAiConfig] = useState<AiConfigResponse | null>(null);
   const [aiSummary, setAiSummary] = useState<AiSummaryResponse | null>(null);
   const [language, setLanguage] = useState<"fr" | "en">("fr");
 
@@ -57,13 +59,14 @@ export function App() {
   const loadAll = useCallback(async () => {
     setError(null);
     try {
-      const [ov, ind, fx, mkt, ds, pipeRuns, aiHist] = await Promise.all([
+      const [ov, ind, fx, mkt, ds, pipeRuns, aiCfg, aiHist] = await Promise.all([
         api.getOverview(),
         api.getIndicators(),
         api.getFxRates(),
         api.getMarketIndices(),
         api.getDatasets(),
         api.getPipelineRuns(),
+        api.getAiConfig(),
         api.getAiHistory(),
       ]);
       setOverview(ov);
@@ -72,6 +75,7 @@ export function App() {
       setMarketIndices(mkt);
       setDatasets(ds);
       setRuns(pipeRuns);
+      setAiConfig(aiCfg);
       if (aiHist.length > 0) {
         setAiSummary(aiHist[0]);
       }
@@ -102,11 +106,12 @@ export function App() {
   const handleGenerateAi = async (
     topic: "full" | "macro" | "fx_market" | "trade_energy",
     lang: "fr" | "en",
+    provider?: string | null,
   ) => {
     setLoadingTopic(topic);
     setError(null);
     try {
-      const result = await api.generateAiSummary(topic, lang);
+      const result = await api.generateAiSummary(topic, lang, provider);
       setAiSummary(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Brief verification failed");
@@ -217,7 +222,7 @@ export function App() {
 
               <button
                 type="button"
-                disabled={loadingTopic !== null}
+                disabled={loadingTopic !== null || !aiConfig?.configured}
                 onClick={() => void handleGenerateAi("full", language)}
                 className="btn-primary inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold disabled:opacity-50"
               >
@@ -274,13 +279,12 @@ export function App() {
                     onVerifyBrief={(topic) => void handleGenerateAi(topic, language)}
                     onInspectSection={(sec) => setActiveSection(sec)}
                   />
-                  {aiSummary && (
-                    <AiAnalystPanel
-                      latestSummary={aiSummary}
-                      loading={loadingTopic !== null}
-                      onGenerate={(topic, lang) => void handleGenerateAi(topic, lang)}
-                    />
-                  )}
+                  <AiAnalystPanel
+                    aiConfig={aiConfig}
+                    latestSummary={aiSummary}
+                    loading={loadingTopic !== null}
+                    onGenerate={(topic, lang, prov) => void handleGenerateAi(topic, lang, prov)}
+                  />
                 </>
               )}
 
@@ -309,9 +313,10 @@ export function App() {
                 <>
                   <PipelineQualityPanel runs={runs} triggering={triggering} onTrigger={() => void handleTriggerPipeline()} />
                   <AiAnalystPanel
+                    aiConfig={aiConfig}
                     latestSummary={aiSummary}
                     loading={loadingTopic !== null}
-                    onGenerate={(topic, lang) => void handleGenerateAi(topic, lang)}
+                    onGenerate={(topic, lang, prov) => void handleGenerateAi(topic, lang, prov)}
                   />
                 </>
               )}

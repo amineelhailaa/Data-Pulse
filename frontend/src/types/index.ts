@@ -97,6 +97,19 @@ export interface ClaimVerification {
   difference: number | null;
 }
 
+export interface LlmProviderInfo {
+  id: string;
+  label: string;
+  default_model: string;
+}
+
+export interface AiConfigResponse {
+  configured: boolean;
+  active_provider: string | null;
+  active_model: string | null;
+  providers: LlmProviderInfo[];
+}
+
 export interface AiSummaryResponse {
   id: number;
   topic: string;

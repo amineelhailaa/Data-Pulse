@@ -1,4 +1,5 @@
 import type {
+  AiConfigResponse,
   AiSummaryResponse,
   CkanDataset,
   FxRate,
@@ -40,10 +41,15 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ mode }),
     }),
-  generateAiSummary: (topic: "full" | "macro" | "fx_market" | "trade_energy", language: "fr" | "en") =>
+  getAiConfig: () => request<AiConfigResponse>("/api/ai/config"),
+  generateAiSummary: (
+    topic: "full" | "macro" | "fx_market" | "trade_energy",
+    language: "fr" | "en",
+    provider?: string | null,
+  ) =>
     request<AiSummaryResponse>("/api/ai/summary", {
       method: "POST",
-      body: JSON.stringify({ topic, language }),
+      body: JSON.stringify({ topic, language, ...(provider ? { provider } : {}) }),
     }),
   getAiHistory: () => request<AiSummaryResponse[]>("/api/ai/history"),
 };
