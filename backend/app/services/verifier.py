@@ -6,15 +6,36 @@ import re
 from typing import Any
 
 
-# Match signed/unsigned integers or decimals (dot or comma), optionally followed by unit cues
+# Match numbers including space/NBSP thousands ("14 518,6") or comma thousands ("14,518.6")
 NUMBER_PATTERN = re.compile(
-    r"(?<![A-Za-z0-9_])([+-]?\d+(?:[.,]\d+)?)\s*(%|pts|MAD|USD|TWh|Billion\s*(?:MAD|USD)|Md\s*MAD)?"
+    r"(?<![A-Za-z0-9_])"
+    r"([+-]?(?:\d{1,3}(?:[\s\u00a0]\d{3})+(?:[.,]\d+)?|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?))"
+    r"\s*(%|pts|points|MAD|USD|TWh|milliards?\s*(?:de\s*)?(?:MAD|USD)|Billion\s*(?:MAD|USD)|Md\s*MAD)?",
+    re.IGNORECASE,
 )
+
+
+def _parse_number(raw_num: str) -> float:
+    cleaned = raw_num.replace("\u00a0", "").replace(" ", "")
+    if "," in cleaned and "." in cleaned:
+        cleaned = cleaned.replace(",", "")
+    elif "," in cleaned:
+        # Comma thousands without decimals vs French decimal comma
+        parts = cleaned.split(",")
+        if len(parts) > 2 or (len(parts) == 2 and len(parts[1]) == 3 and len(parts[0]) <= 3):
+            # Ambiguous 3-digit fractional like 0,702 vs 14,518 -> treat 0,xxx as decimal, >=1000 as thousands
+            if parts[0].lstrip("+-") == "0":
+                cleaned = cleaned.replace(",", ".")
+            else:
+                cleaned = cleaned.replace(",", "")
+        else:
+            cleaned = cleaned.replace(",", ".")
+    return float(cleaned)
 
 
 def _is_year_token(raw_num: str, unit_cue: str, prefix_slice: str) -> bool:
     """Skip standalone calendar years like 2024 or 2025 unless explicitly cited as a metric value."""
-    if "." in raw_num or "," in raw_num or unit_cue:
+    if "." in raw_num or "," in raw_num or " " in raw_num or "\u00a0" in raw_num or unit_cue:
         return False
     try:
         num = int(raw_num)
@@ -56,31 +77,33 @@ def verify_summary_against_db(
     for sentence in sentences:
         if not sentence.strip():
             continue
-        for match in NUMBER_PATTERN.finditer(sentence):
+        # Strip Markdown headings prefix or bold markers for cleaner context matching
+        plain_sentence = sentence.replace("**", "")
+        for match in NUMBER_PATTERN.finditer(plain_sentence):
             raw_num = match.group(1)
             unit_cue = (match.group(2) or "").strip()
-            prefix_slice = sentence[max(0, match.start() - 6):match.start()]
+            prefix_slice = plain_sentence[max(0, match.start() - 6):match.start()]
 
-            # Skip dates like 2026-11-26 or standalone year references (2024, 2025)
-            if match.start() > 0 and sentence[match.start() - 1] == "-":
-                # Check if part of YYYY-MM-DD
-                if re.match(r"\d{4}-\d{2}-\d{2}", sentence[max(0, match.start() - 5):match.end() + 6]):
+            # Skip Markdown heading markers like ### 3 or date components YYYY-MM-DD
+            if plain_sentence.lstrip().startswith("#") and match.start() < 6:
+                continue
+            if match.start() > 0 and plain_sentence[match.start() - 1] == "-":
+                if re.match(r"\d{4}-\d{2}-\d{2}", plain_sentence[max(0, match.start() - 5):match.end() + 6]):
                     continue
             if _is_year_token(raw_num, unit_cue, prefix_slice):
                 continue
 
-            cited_val = float(raw_num.replace(",", "."))
+            cited_val = _parse_number(raw_num)
             cited_text = f"{raw_num} {unit_cue}".strip()
 
             best_ev: dict[str, Any] | None = None
             best_diff = float("inf")
             best_ctx_score = -1
 
-            # 1. Exact or near-exact numeric match (preferring highest context overlap)
             for ev in evidence:
                 ev_val = float(ev["value"])
                 diff = abs(cited_val - ev_val)
-                ctx_score = _score_context_match(sentence, ev)
+                ctx_score = _score_context_match(plain_sentence, ev)
                 tol_exact = max(0.01, abs(ev_val) * 0.001)
                 tol_round = max(0.15, abs(ev_val) * 0.02)
 
@@ -112,9 +135,8 @@ def verify_summary_against_db(
                 })
                 continue
 
-            # 2. Check if the sentence clearly references a known metric but with a wrong number -> mismatch
             ctx_candidates = sorted(
-                ((_score_context_match(sentence, ev), ev) for ev in evidence),
+                ((_score_context_match(plain_sentence, ev), ev) for ev in evidence),
                 key=lambda pair: pair[0],
                 reverse=True,
             )
