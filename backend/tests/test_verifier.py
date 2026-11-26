@@ -28,19 +28,29 @@ SAMPLE_EVIDENCE = [
         "value": 46.5,
         "unit": "%",
     },
+    {
+        "code": "MASI",
+        "label": "Moroccan All Shares Index",
+        "source": "Bourse de Casablanca",
+        "period": "2026-11-26",
+        "value": 14518.6,
+        "unit": "pts",
+    },
 ]
 
 
 def test_verifier_confirms_exact_and_rounded_db_figures():
     summary = (
-        "En 2025, la croissance du PIB selon le HCP atteint 3,8 %. "
-        "Le taux EUR/MAD de Bank Al-Maghrib s'établit à 10.73 MAD, "
-        "tandis que la part des énergies renouvelables (Ministry of Energy) atteint 46.5 %."
+        "### Macroéconomie\n"
+        "- En 2025, la croissance du PIB selon le HCP atteint **3,8 %**.\n"
+        "- Le taux EUR/MAD de Bank Al-Maghrib s'établit à **10.73 MAD**, "
+        "la part des énergies renouvelables (Ministry of Energy) atteint **46.5 %**, "
+        "et l'indice MASI clôture à **14 518,6 points**."
     )
     result = verify_summary_against_db(summary, SAMPLE_EVIDENCE)
 
-    assert result["total_claims"] == 3
-    assert result["verified_claims"] == 3
+    assert result["total_claims"] == 4
+    assert result["verified_claims"] == 4
     assert result["grounding_score"] == 100.0
     assert result["verification_status"] == "verified"
 

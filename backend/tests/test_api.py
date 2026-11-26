@@ -51,12 +51,13 @@ def test_api_end_to_end_with_seed_pipeline(tmp_path, monkeypatch):
         assert runs.status_code == 200
         assert runs.json()[0]["quality_score"] > 90.0
 
+        cfg_resp = client.get("/api/ai/config")
+        assert cfg_resp.status_code == 200
+        assert cfg_resp.json()["configured"] is False
+
         ai_resp = client.post("/api/ai/summary", json={"topic": "full", "language": "fr"})
-        assert ai_resp.status_code == 200
-        ai_json = ai_resp.json()
-        assert ai_json["total_claims"] > 0
-        assert ai_json["grounding_score"] == 100.0
-        assert ai_json["verification_status"] == "verified"
+        assert ai_resp.status_code == 503
+        assert "No LLM provider configured" in ai_resp.json()["detail"]
 
     get_backend_settings.cache_clear()
     get_pipeline_settings.cache_clear()
@@ -85,7 +86,13 @@ def test_groq_summary_integration_and_verification(tmp_path, monkeypatch):
                 "choices": [
                     {
                         "message": {
-                            "content": "En 2025, la croissance du PIB (HCP) est de 3.8 % et le taux directeur de Bank Al-Maghrib s'établit à 2.5 %."
+                            "content": (
+                                "### Macroéconomie\n"
+                                "- **Croissance du PIB** : En 2025, la croissance (HCP) est de **3,8 %** et le taux directeur "
+                                "de Bank Al-Maghrib s'établit à **2,5 %**.\n"
+                                "### Marché Financier\n"
+                                "- **Bourse de Casablanca** : L'indice MASI atteint **14 518,6 points**."
+                            )
                         }
                     }
                 ]
@@ -111,11 +118,19 @@ def test_groq_summary_integration_and_verification(tmp_path, monkeypatch):
 
     app = create_app()
     with TestClient(app) as client:
-        resp = client.post("/api/ai/summary", json={"topic": "macro", "language": "fr"})
+        cfg = client.get("/api/ai/config")
+        assert cfg.status_code == 200
+        assert cfg.json()["configured"] is True
+        assert cfg.json()["active_provider"] == "groq"
+        assert cfg.json()["active_model"] == "openai/gpt-oss-120b"
+
+        resp = client.post("/api/ai/summary", json={"topic": "full", "language": "fr"})
         assert resp.status_code == 200
         data = resp.json()
         assert data["provider_mode"] == "groq_api"
         assert data["model_name"] == "openai/gpt-oss-120b"
+        assert data["total_claims"] == 3
+        assert data["verified_claims"] == 3
         assert data["grounding_score"] == 100.0
         assert captured["url"] == "https://api.groq.com/openai/v1/chat/completions"
         assert captured["headers"]["Authorization"] == "Bearer gsk_test_key"
