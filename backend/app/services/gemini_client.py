@@ -1,4 +1,4 @@
-"""Direct Google Gemini API client (free tier via Google AI Studio REST endpoint)."""
+"""Direct LLM REST clients for Groq (OpenAI-compatible) and Google Gemini."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import httpx
 GEMINI_ENDPOINT_TEMPLATE = (
     "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 )
+DEFAULT_GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 
 def build_grounded_prompt(evidence: list[dict[str, Any]], topic: str, language: str) -> str:
@@ -29,6 +30,44 @@ def build_grounded_prompt(evidence: list[dict[str, Any]], topic: str, language: 
     )
 
 
+def generate_groq_summary(
+    evidence: list[dict[str, Any]],
+    topic: str,
+    language: str,
+    api_key: str,
+    model: str = "openai/gpt-oss-120b",
+    api_url: str = DEFAULT_GROQ_URL,
+    timeout: float = 25.0,
+) -> tuple[str, str, str]:
+    """Call Groq OpenAI-compatible chat completions endpoint."""
+    prompt = build_grounded_prompt(evidence, topic, language)
+    payload = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.1,
+        "max_tokens": 700,
+    }
+    headers = {
+        "Authorization": f"Bearer {api_key.strip()}",
+        "Content-Type": "application/json",
+    }
+
+    with httpx.Client(timeout=timeout) as client:
+        response = client.post(api_url, headers=headers, json=payload)
+        response.raise_for_status()
+        data = response.json()
+
+    choices = data.get("choices", [])
+    if not choices:
+        raise ValueError(f"Groq returned no choices: {data}")
+
+    text = str(choices[0].get("message", {}).get("content", "")).strip()
+    if not text:
+        raise ValueError("Groq returned empty summary text")
+
+    return text, model, "groq_api"
+
+
 def generate_gemini_summary(
     evidence: list[dict[str, Any]],
     topic: str,
@@ -37,10 +76,7 @@ def generate_gemini_summary(
     model: str = "gemini-2.5-flash",
     timeout: float = 25.0,
 ) -> tuple[str, str, str]:
-    """Call Gemini REST API directly, or return a grounded fallback if no API key is configured.
-
-    Returns `(summary_text, model_used, provider_mode)`.
-    """
+    """Call Gemini REST API directly, or return a grounded fallback if no API key is configured."""
     if not api_key.strip():
         return _build_no_key_summary(evidence, topic, language), f"{model} (key not set)", "grounded_fallback_no_key"
 
@@ -75,8 +111,52 @@ def generate_gemini_summary(
     return text, model, "gemini_api"
 
 
+def generate_summary(
+    evidence: list[dict[str, Any]],
+    topic: str,
+    language: str,
+    provider: str = "auto",
+    groq_api_key: str = "",
+    groq_model: str = "openai/gpt-oss-120b",
+    groq_api_url: str = DEFAULT_GROQ_URL,
+    gemini_api_key: str = "",
+    gemini_model: str = "gemini-2.5-flash",
+    timeout: float = 25.0,
+) -> tuple[str, str, str]:
+    """Route summary generation to Groq, Gemini, or grounded fallback."""
+    normalized = provider.strip().lower()
+    has_groq = bool(groq_api_key.strip())
+    has_gemini = bool(gemini_api_key.strip())
+
+    if normalized == "groq" or (normalized == "auto" and has_groq):
+        if has_groq:
+            return generate_groq_summary(
+                evidence=evidence,
+                topic=topic,
+                language=language,
+                api_key=groq_api_key,
+                model=groq_model,
+                api_url=groq_api_url,
+                timeout=timeout,
+            )
+
+    if normalized == "gemini" or (normalized == "auto" and has_gemini):
+        if has_gemini:
+            return generate_gemini_summary(
+                evidence=evidence,
+                topic=topic,
+                language=language,
+                api_key=gemini_api_key,
+                model=gemini_model,
+                timeout=timeout,
+            )
+
+    active_model = groq_model if normalized == "groq" else gemini_model
+    return _build_no_key_summary(evidence, topic, language), f"{active_model} (key not set)", "grounded_fallback_no_key"
+
+
 def _build_no_key_summary(evidence: list[dict[str, Any]], topic: str, language: str) -> str:
-    """Deterministic grounded summary when GEMINI_API_KEY is not configured yet."""
+    """Deterministic grounded summary when no LLM API key is configured yet."""
     top_items = evidence[:6]
     if language == "fr":
         lines = [
@@ -86,7 +166,7 @@ def _build_no_key_summary(evidence: list[dict[str, Any]], topic: str, language: 
             lines.append(
                 f"- {item['label']} ({item['source']}, {item['period']}) : {item['value']} {item['unit']}."
             )
-        lines.append("Note : configurez GEMINI_API_KEY pour activer la rédaction générative via Google Gemini.")
+        lines.append("Note : configurez GROQ_API_KEY ou GEMINI_API_KEY dans .env pour activer la rédaction générative.")
         return "\n".join(lines)
 
     lines = [
@@ -96,5 +176,5 @@ def _build_no_key_summary(evidence: list[dict[str, Any]], topic: str, language: 
         lines.append(
             f"- {item['label']} ({item['source']}, {item['period']}): {item['value']} {item['unit']}."
         )
-    lines.append("Note: set GEMINI_API_KEY in .env to enable generative drafting via Google Gemini.")
+    lines.append("Note: set GROQ_API_KEY or GEMINI_API_KEY in .env to enable generative drafting.")
     return "\n".join(lines)

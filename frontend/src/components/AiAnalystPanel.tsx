@@ -26,7 +26,7 @@ export function AiAnalystPanel({ latestSummary, loading, onGenerate }: Props) {
             Executive Brief & PostgreSQL Verification
           </h2>
           <p className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
-            Generates a structured brief via Gemini API and audits every cited number against stored database rows
+            Generates a structured brief via the configured LLM API and audits every cited number against stored database rows
           </p>
         </div>
 

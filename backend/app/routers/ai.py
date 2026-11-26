@@ -10,7 +10,7 @@ from sqlalchemy import desc, select
 
 from backend.app.config import get_backend_settings
 from backend.app.schemas import AiSummaryRequest, AiSummaryResponse, ClaimVerificationOut
-from backend.app.services.gemini_client import generate_gemini_summary
+from backend.app.services.gemini_client import generate_summary
 from backend.app.services.verifier import verify_summary_against_db
 from pipeline.db.models import AiSummary, FxRate, MarketIndex
 from pipeline.db.repository import (
@@ -100,15 +100,19 @@ def create_verified_ai_summary(req: AiSummaryRequest) -> AiSummaryResponse:
         raise HTTPException(status_code=400, detail="Database has no records yet. Run the ETL pipeline first.")
 
     try:
-        summary_text, model_used, provider_mode = generate_gemini_summary(
+        summary_text, model_used, provider_mode = generate_summary(
             evidence=evidence,
             topic=req.topic,
             language=req.language,
-            api_key=settings.gemini_api_key,
-            model=settings.gemini_model,
+            provider=settings.llm_provider,
+            groq_api_key=settings.groq_api_key,
+            groq_model=settings.groq_model,
+            groq_api_url=settings.groq_api_url,
+            gemini_api_key=settings.gemini_api_key,
+            gemini_model=settings.gemini_model,
         )
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Gemini API request failed: {exc}") from exc
+        raise HTTPException(status_code=502, detail=f"LLM API request failed: {exc}") from exc
 
     verification = verify_summary_against_db(summary_text, evidence)
 
@@ -157,7 +161,11 @@ def list_ai_summaries(limit: int = 10) -> list[AiSummaryResponse]:
                 topic=r.topic,
                 language=r.language,
                 model_name=r.model_name,
-                provider_mode="gemini_api" if "key not set" not in r.model_name else "grounded_fallback_no_key",
+                provider_mode=(
+                    "grounded_fallback_no_key"
+                    if "key not set" in r.model_name
+                    else ("gemini_api" if "gemini" in r.model_name.lower() else "groq_api")
+                ),
                 summary_text=r.summary_text,
                 verified_claims=r.verified_claims,
                 total_claims=r.total_claims,
