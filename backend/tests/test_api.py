@@ -1,6 +1,7 @@
 """Integration tests for FastAPI endpoints and ETL pipeline persistence."""
 
 from fastapi.testclient import TestClient
+import httpx
 
 from backend.app.config import get_backend_settings
 from backend.app.main import create_app
@@ -10,6 +11,8 @@ def test_api_end_to_end_with_seed_pipeline(tmp_path, monkeypatch):
     db_file = tmp_path / "test_pulse.db"
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_file}")
     monkeypatch.setenv("COLLECTOR_MODE", "seed_only")
+    monkeypatch.setenv("LLM_PROVIDER", "auto")
+    monkeypatch.setenv("GROQ_API_KEY", "")
     monkeypatch.setenv("GEMINI_API_KEY", "")
     get_backend_settings.cache_clear()
 
@@ -54,6 +57,69 @@ def test_api_end_to_end_with_seed_pipeline(tmp_path, monkeypatch):
         assert ai_json["total_claims"] > 0
         assert ai_json["grounding_score"] == 100.0
         assert ai_json["verification_status"] == "verified"
+
+    get_backend_settings.cache_clear()
+    get_pipeline_settings.cache_clear()
+
+
+def test_groq_summary_integration_and_verification(tmp_path, monkeypatch):
+    db_file = tmp_path / "test_groq.db"
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_file}")
+    monkeypatch.setenv("COLLECTOR_MODE", "seed_only")
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test_key")
+    monkeypatch.setenv("GROQ_MODEL", "openai/gpt-oss-120b")
+    get_backend_settings.cache_clear()
+
+    from pipeline.config import get_pipeline_settings
+    get_pipeline_settings.cache_clear()
+
+    captured = {}
+
+    class DummyResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "choices": [
+                    {
+                        "message": {
+                            "content": "En 2025, la croissance du PIB (HCP) est de 3.8 % et le taux directeur de Bank Al-Maghrib s'établit à 2.5 %."
+                        }
+                    }
+                ]
+            }
+
+    class DummyClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def post(self, url, headers=None, json=None):
+            captured["url"] = url
+            captured["headers"] = headers
+            captured["json"] = json
+            return DummyResponse()
+
+    monkeypatch.setattr(httpx, "Client", DummyClient)
+
+    app = create_app()
+    with TestClient(app) as client:
+        resp = client.post("/api/ai/summary", json={"topic": "macro", "language": "fr"})
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["provider_mode"] == "groq_api"
+        assert data["model_name"] == "openai/gpt-oss-120b"
+        assert data["grounding_score"] == 100.0
+        assert captured["url"] == "https://api.groq.com/openai/v1/chat/completions"
+        assert captured["headers"]["Authorization"] == "Bearer gsk_test_key"
+        assert captured["json"]["model"] == "openai/gpt-oss-120b"
 
     get_backend_settings.cache_clear()
     get_pipeline_settings.cache_clear()
