@@ -14,18 +14,53 @@ GEMINI_ENDPOINT_TEMPLATE = (
 DEFAULT_GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 
+class LLMNotConfiguredError(RuntimeError):
+    """Raised when no LLM provider API key is configured in the environment."""
+
+
+def get_configured_providers(
+    llm_provider: str = "auto",
+    groq_api_key: str = "",
+    groq_model: str = "openai/gpt-oss-120b",
+    gemini_api_key: str = "",
+    gemini_model: str = "gemini-2.5-flash",
+) -> dict[str, Any]:
+    """Return dynamically discovered LLM providers and active default from environment."""
+    providers: list[dict[str, str]] = []
+    if groq_api_key.strip():
+        providers.append({"id": "groq", "label": "Groq", "default_model": groq_model})
+    if gemini_api_key.strip():
+        providers.append({"id": "gemini", "label": "Google Gemini", "default_model": gemini_model})
+
+    normalized = llm_provider.strip().lower()
+    active: dict[str, str] | None = None
+    if normalized in ("groq", "gemini"):
+        active = next((p for p in providers if p["id"] == normalized), None)
+    if active is None and providers:
+        active = providers[0]
+
+    return {
+        "configured": len(providers) > 0,
+        "active_provider": active["id"] if active else None,
+        "active_model": active["default_model"] if active else None,
+        "providers": providers,
+    }
+
+
 def build_grounded_prompt(evidence: list[dict[str, Any]], topic: str, language: str) -> str:
     lang_label = "French" if language == "fr" else "English"
     evidence_json = json.dumps(evidence, ensure_ascii=False, indent=2)
     return (
-        f"You are an economic data analyst writing a concise executive brief in {lang_label} "
-        f"about Morocco ({topic}).\n"
-        "STRICT RULES:\n"
-        "1. Use ONLY the exact numeric facts provided in the JSON evidence below.\n"
-        "2. Never invent, extrapolate, or estimate any number not present in the evidence.\n"
-        "3. Cite exact numbers with their period and source (e.g., HCP, Bank Al-Maghrib, World Bank, IMF, "
-        "Office des Changes, Bourse de Casablanca, Ministry of Energy).\n"
-        "4. Write 3 to 5 concise bullet points or short paragraphs.\n\n"
+        f"You are a senior macroeconomic analyst writing an executive intelligence brief in {lang_label} "
+        f"on Morocco ({topic}).\n"
+        "STRICT GROUNDING & FORMATTING RULES:\n"
+        "1. Use ONLY the exact numeric values present in the JSON evidence below. Never invent, estimate, "
+        "sum, subtract, or extrapolate any number not explicitly in the JSON.\n"
+        "2. Organize the brief into 3 to 4 clean sections using Markdown level-3 headings (### Section Title).\n"
+        "3. Under each heading, write 1 to 2 concise bullet points (`- ...`). Bold ONLY short metric labels, "
+        "not entire phrases or parenthetical citations.\n"
+        "4. Write numbers plainly without spaces inside digits (e.g. `14518.6` or `3.8 %`) and cite `(Source, Period)` after the figure.\n"
+        "5. Do not add introductory filler or disclaimers.\n\n"
         f"DATABASE EVIDENCE:\n{evidence_json}\n"
     )
 
@@ -64,8 +99,7 @@ def generate_groq_summary(
         raise ValueError(f"Groq returned no choices: {data}")
 
     choice = choices[0]
-    message = choice.get("message", {})
-    text = str(message.get("content") or "").strip()
+    text = str(choice.get("message", {}).get("content") or "").strip()
     if not text:
         finish_reason = choice.get("finish_reason")
         raise ValueError(f"Groq returned empty summary text (finish_reason={finish_reason})")
@@ -81,9 +115,9 @@ def generate_gemini_summary(
     model: str = "gemini-2.5-flash",
     timeout: float = 25.0,
 ) -> tuple[str, str, str]:
-    """Call Gemini REST API directly, or return a grounded fallback if no API key is configured."""
+    """Call Gemini REST API directly."""
     if not api_key.strip():
-        return _build_no_key_summary(evidence, topic, language), f"{model} (key not set)", "grounded_fallback_no_key"
+        raise LLMNotConfiguredError("GEMINI_API_KEY is not configured.")
 
     prompt = build_grounded_prompt(evidence, topic, language)
     url = GEMINI_ENDPOINT_TEMPLATE.format(model=model)
@@ -91,7 +125,7 @@ def generate_gemini_summary(
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
             "temperature": 0.1,
-            "maxOutputTokens": 600,
+            "maxOutputTokens": 900,
         },
     }
     headers = {
@@ -128,58 +162,57 @@ def generate_summary(
     gemini_model: str = "gemini-2.5-flash",
     timeout: float = 25.0,
 ) -> tuple[str, str, str]:
-    """Route summary generation to Groq, Gemini, or grounded fallback."""
+    """Route summary generation dynamically to a configured LLM provider."""
     normalized = provider.strip().lower()
     has_groq = bool(groq_api_key.strip())
     has_gemini = bool(gemini_api_key.strip())
 
-    if normalized == "groq" or (normalized == "auto" and has_groq):
-        if has_groq:
-            return generate_groq_summary(
-                evidence=evidence,
-                topic=topic,
-                language=language,
-                api_key=groq_api_key,
-                model=groq_model,
-                api_url=groq_api_url,
-                timeout=timeout,
-            )
-
-    if normalized == "gemini" or (normalized == "auto" and has_gemini):
-        if has_gemini:
-            return generate_gemini_summary(
-                evidence=evidence,
-                topic=topic,
-                language=language,
-                api_key=gemini_api_key,
-                model=gemini_model,
-                timeout=timeout,
-            )
-
-    active_model = groq_model if normalized == "groq" else gemini_model
-    return _build_no_key_summary(evidence, topic, language), f"{active_model} (key not set)", "grounded_fallback_no_key"
-
-
-def _build_no_key_summary(evidence: list[dict[str, Any]], topic: str, language: str) -> str:
-    """Deterministic grounded summary when no LLM API key is configured yet."""
-    top_items = evidence[:6]
-    if language == "fr":
-        lines = [
-            f"Synthèse factuelle ({topic}) basée directement sur les données vérifiées en base PostgreSQL :"
-        ]
-        for item in top_items:
-            lines.append(
-                f"- {item['label']} ({item['source']}, {item['period']}) : {item['value']} {item['unit']}."
-            )
-        lines.append("Note : configurez GROQ_API_KEY ou GEMINI_API_KEY dans .env pour activer la rédaction générative.")
-        return "\n".join(lines)
-
-    lines = [
-        f"Factual brief ({topic}) grounded directly in verified database records:"
-    ]
-    for item in top_items:
-        lines.append(
-            f"- {item['label']} ({item['source']}, {item['period']}): {item['value']} {item['unit']}."
+    if normalized == "groq":
+        if not has_groq:
+            raise LLMNotConfiguredError("GROQ_API_KEY is not configured in .env.")
+        return generate_groq_summary(
+            evidence=evidence,
+            topic=topic,
+            language=language,
+            api_key=groq_api_key,
+            model=groq_model,
+            api_url=groq_api_url,
+            timeout=timeout,
         )
-    lines.append("Note: set GROQ_API_KEY or GEMINI_API_KEY in .env to enable generative drafting.")
-    return "\n".join(lines)
+
+    if normalized == "gemini":
+        if not has_gemini:
+            raise LLMNotConfiguredError("GEMINI_API_KEY is not configured in .env.")
+        return generate_gemini_summary(
+            evidence=evidence,
+            topic=topic,
+            language=language,
+            api_key=gemini_api_key,
+            model=gemini_model,
+            timeout=timeout,
+        )
+
+    if has_groq:
+        return generate_groq_summary(
+            evidence=evidence,
+            topic=topic,
+            language=language,
+            api_key=groq_api_key,
+            model=groq_model,
+            api_url=groq_api_url,
+            timeout=timeout,
+        )
+
+    if has_gemini:
+        return generate_gemini_summary(
+            evidence=evidence,
+            topic=topic,
+            language=language,
+            api_key=gemini_api_key,
+            model=gemini_model,
+            timeout=timeout,
+        )
+
+    raise LLMNotConfiguredError(
+        "No LLM provider configured. Add GROQ_API_KEY or GEMINI_API_KEY to .env."
+    )

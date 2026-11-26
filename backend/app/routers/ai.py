@@ -1,4 +1,4 @@
-"""AI executive brief generation (Gemini API) + DB numeric verification endpoint."""
+"""AI executive brief generation + DB numeric verification endpoints."""
 
 from __future__ import annotations
 
@@ -9,8 +9,18 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import desc, select
 
 from backend.app.config import get_backend_settings
-from backend.app.schemas import AiSummaryRequest, AiSummaryResponse, ClaimVerificationOut
-from backend.app.services.gemini_client import generate_summary
+from backend.app.schemas import (
+    AiConfigResponse,
+    AiSummaryRequest,
+    AiSummaryResponse,
+    ClaimVerificationOut,
+    LlmProviderInfo,
+)
+from backend.app.services.gemini_client import (
+    LLMNotConfiguredError,
+    generate_summary,
+    get_configured_providers,
+)
 from backend.app.services.verifier import verify_summary_against_db
 from pipeline.db.models import AiSummary, FxRate, MarketIndex
 from pipeline.db.repository import (
@@ -92,6 +102,24 @@ def _gather_topic_evidence(topic: str) -> list[dict[str, Any]]:
     return evidence
 
 
+@router.get("/config", response_model=AiConfigResponse)
+def get_ai_config() -> AiConfigResponse:
+    settings = get_backend_settings()
+    info = get_configured_providers(
+        llm_provider=settings.llm_provider,
+        groq_api_key=settings.groq_api_key,
+        groq_model=settings.groq_model,
+        gemini_api_key=settings.gemini_api_key,
+        gemini_model=settings.gemini_model,
+    )
+    return AiConfigResponse(
+        configured=info["configured"],
+        active_provider=info["active_provider"],
+        active_model=info["active_model"],
+        providers=[LlmProviderInfo(**p) for p in info["providers"]],
+    )
+
+
 @router.post("/summary", response_model=AiSummaryResponse)
 def create_verified_ai_summary(req: AiSummaryRequest) -> AiSummaryResponse:
     settings = get_backend_settings()
@@ -99,18 +127,24 @@ def create_verified_ai_summary(req: AiSummaryRequest) -> AiSummaryResponse:
     if not evidence:
         raise HTTPException(status_code=400, detail="Database has no records yet. Run the ETL pipeline first.")
 
+    selected_provider = req.provider or settings.llm_provider
+    selected_groq_model = req.model if (req.model and selected_provider in ("groq", "auto")) else settings.groq_model
+    selected_gemini_model = req.model if (req.model and selected_provider == "gemini") else settings.gemini_model
+
     try:
         summary_text, model_used, provider_mode = generate_summary(
             evidence=evidence,
             topic=req.topic,
             language=req.language,
-            provider=settings.llm_provider,
+            provider=selected_provider,
             groq_api_key=settings.groq_api_key,
-            groq_model=settings.groq_model,
+            groq_model=selected_groq_model,
             groq_api_url=settings.groq_api_url,
             gemini_api_key=settings.gemini_api_key,
-            gemini_model=settings.gemini_model,
+            gemini_model=selected_gemini_model,
         )
+    except LLMNotConfiguredError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"LLM API request failed: {exc}") from exc
 
@@ -153,6 +187,9 @@ def list_ai_summaries(limit: int = 10) -> list[AiSummaryResponse]:
         ).scalars().all()
         out: list[AiSummaryResponse] = []
         for r in rows:
+            # Skip any legacy pre-fix dummy summaries if present in DB
+            if "key not set" in r.model_name:
+                continue
             claims = json.loads(r.claims_json or "[]")
             total = r.total_claims or len(claims)
             score = round((r.verified_claims / total) * 100.0, 1) if total > 0 else 100.0
@@ -161,11 +198,7 @@ def list_ai_summaries(limit: int = 10) -> list[AiSummaryResponse]:
                 topic=r.topic,
                 language=r.language,
                 model_name=r.model_name,
-                provider_mode=(
-                    "grounded_fallback_no_key"
-                    if "key not set" in r.model_name
-                    else ("gemini_api" if "gemini" in r.model_name.lower() else "groq_api")
-                ),
+                provider_mode="gemini_api" if "gemini" in r.model_name.lower() else "groq_api",
                 summary_text=r.summary_text,
                 verified_claims=r.verified_claims,
                 total_claims=r.total_claims,

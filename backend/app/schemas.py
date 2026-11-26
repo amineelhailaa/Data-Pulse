@@ -91,6 +91,21 @@ class PipelineTriggerRequest(BaseModel):
 class AiSummaryRequest(BaseModel):
     topic: str = Field(default="full", pattern="^(full|macro|fx_market|trade_energy)$")
     language: str = Field(default="fr", pattern="^(fr|en)$")
+    provider: str | None = Field(default=None, pattern="^(groq|gemini)$")
+    model: str | None = None
+
+
+class LlmProviderInfo(BaseModel):
+    id: str
+    label: str
+    default_model: str
+
+
+class AiConfigResponse(BaseModel):
+    configured: bool
+    active_provider: str | None
+    active_model: str | None
+    providers: list[LlmProviderInfo]
 
 
 class ClaimVerificationOut(BaseModel):
@@ -110,7 +125,7 @@ class AiSummaryResponse(BaseModel):
     topic: str
     language: str
     model_name: str
-    provider_mode: str  # "gemini_api" | "grounded_fallback_no_key"
+    provider_mode: str  # "groq_api" | "gemini_api"
     summary_text: str
     verified_claims: int
     total_claims: int
