@@ -17,7 +17,7 @@ function readStoredPreference(): ThemePreference {
   } catch {
     // ignore storage errors
   }
-  return "system";
+  return "light";
 }
 
 export function useTheme() {
@@ -49,28 +49,30 @@ export function useTheme() {
 export function getChartTokens(theme: ResolvedTheme) {
   if (theme === "dark") {
     return {
-      grid: "#2c3444",
-      axis: "#9aa5b8",
-      tooltipBg: "#171c26",
-      tooltipBorder: "#334155",
-      tooltipText: "#f1f5f9",
-      emerald: "#34d399",
-      cobalt: "#60a5fa",
-      ochre: "#fbbf24",
-      coral: "#fb7185",
-      violet: "#a78bfa",
+      grid: "#252932",
+      axis: "#8c92a0",
+      tooltipBg: "#171a20",
+      tooltipBorder: "#2d323e",
+      tooltipText: "#f4f4f6",
+      primaryLine: "#f4f4f6",
+      secondaryLine: "#7c8393",
+      hatchStroke: "#323846",
+      seriesEmerald: "#34d399",
+      seriesSlate: "#94a3b8",
+      seriesAmber: "#fbbf24",
     };
   }
   return {
-    grid: "#e4e2dc",
-    axis: "#525e70",
+    grid: "#ededf0",
+    axis: "#71747f",
     tooltipBg: "#ffffff",
-    tooltipBorder: "#d6d3cb",
-    tooltipText: "#18202c",
-    emerald: "#047857",
-    cobalt: "#1d4ed8",
-    ochre: "#b45309",
-    coral: "#be123c",
-    violet: "#6d28d9",
+    tooltipBorder: "#e4e4e7",
+    tooltipText: "#111315",
+    primaryLine: "#111315",
+    secondaryLine: "#9ca3af",
+    hatchStroke: "#e4e4e7",
+    seriesEmerald: "#059669",
+    seriesSlate: "#64748b",
+    seriesAmber: "#d97706",
   };
 }

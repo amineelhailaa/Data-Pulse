@@ -1,8 +1,7 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Morocco Data Pulse — Semantic Design Tokens (OKLCH, Light & Dark)
-   Mode: Operate (high scanability, tabular precision, calm authority)
+   Morocco Data Pulse — Editorial Monochrome Design Tokens (Light & Dark)
    ========================================================================== */
 
 :root,
@@ -10,124 +9,86 @@
   color-scheme: light;
 
   /* Surfaces */
-  --bg-canvas: oklch(0.978 0.005 85);
-  --bg-surface: oklch(1 0 0);
-  --bg-surface-subtle: oklch(0.958 0.006 85);
-  --bg-surface-hover: oklch(0.942 0.008 85);
-  --bg-header: oklch(0.992 0.003 85 / 0.88);
+  --bg-canvas: #ffffff;
+  --bg-sidebar: #f7f7f8;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #fafafa;
+  --bg-surface-hover: #f0f0f2;
+  --bg-nav-active: #ededf0;
+  --bg-header: rgba(255, 255, 255, 0.92);
 
   /* Ink */
-  --text-primary: oklch(0.185 0.018 250);
-  --text-secondary: oklch(0.39 0.018 248);
-  --text-muted: oklch(0.49 0.014 248);
+  --text-primary: #111315;
+  --text-secondary: #4b4e57;
+  --text-muted: #686b75;
 
-  /* Borders & Hairlines */
-  --border-subtle: oklch(0.90 0.008 85);
-  --border-strong: oklch(0.81 0.012 248);
+  /* Borders */
+  --border-subtle: #e7e7ea;
+  --border-strong: #d4d4d8;
 
-  /* Brand & Institutional Accents */
-  --accent-primary: oklch(0.47 0.13 160);      /* Atlas Emerald */
-  --accent-primary-hover: oklch(0.41 0.13 160);
-  --accent-primary-soft: oklch(0.94 0.04 160);
-  --accent-primary-text: oklch(0.33 0.11 160);
+  /* Primary Action (Charcoal Monochrome — zero AI gradients) */
+  --action-primary-bg: #111315;
+  --action-primary-hover: #26292e;
+  --action-primary-text: #ffffff;
 
-  --accent-secondary: oklch(0.49 0.15 255);    /* Atlantic Cobalt */
-  --accent-secondary-soft: oklch(0.94 0.035 255);
-  --accent-secondary-text: oklch(0.36 0.13 255);
+  /* Verification & Data Status (Restrained, functional only) */
+  --status-success-bg: #ecfdf5;
+  --status-success-text: #065f46;
+  --status-success-border: #a7f3d0;
 
-  --accent-ochre: oklch(0.55 0.14 58);         /* Zellige Ochre */
-  --accent-ochre-soft: oklch(0.95 0.045 75);
-  --accent-ochre-text: oklch(0.42 0.12 55);
+  --status-warn-bg: #fffbeb;
+  --status-warn-text: #92400e;
+  --status-warn-border: #fde68a;
 
-  --accent-ai: oklch(0.49 0.16 292);           /* Analyst Violet */
-  --accent-ai-hover: oklch(0.43 0.16 292);
-  --accent-ai-soft: oklch(0.94 0.04 292);
-  --accent-ai-text: oklch(0.38 0.14 292);
+  --status-danger-bg: #fef2f2;
+  --status-danger-text: #991b1b;
+  --status-danger-border: #fecaca;
 
-  /* Semantic Status */
-  --status-success-bg: oklch(0.94 0.045 158);
-  --status-success-text: oklch(0.33 0.11 158);
-  --status-success-border: oklch(0.82 0.08 158);
-
-  --status-warn-bg: oklch(0.95 0.05 78);
-  --status-warn-text: oklch(0.42 0.12 58);
-  --status-warn-border: oklch(0.84 0.09 75);
-
-  --status-danger-bg: oklch(0.95 0.04 18);
-  --status-danger-text: oklch(0.45 0.17 18);
-  --status-danger-border: oklch(0.84 0.09 18);
-
-  /* Elevation */
-  --shadow-card: 0 1px 2px oklch(0.18 0.02 250 / 0.04), 0 4px 12px oklch(0.18 0.02 250 / 0.03);
-  --shadow-focus: 0 0 0 3px oklch(0.47 0.13 160 / 0.28);
-
-  /* Chart Palette */
-  --chart-grid: oklch(0.89 0.008 85);
-  --chart-axis: oklch(0.48 0.015 248);
-  --chart-tooltip-bg: oklch(1 0 0);
-  --chart-tooltip-border: oklch(0.86 0.01 248);
+  --shadow-card: 0 1px 2px rgba(17, 19, 21, 0.03);
+  --shadow-focus: 0 0 0 3px rgba(17, 19, 21, 0.14);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
   /* Surfaces */
-  --bg-canvas: oklch(0.135 0.014 248);
-  --bg-surface: oklch(0.178 0.015 248);
-  --bg-surface-subtle: oklch(0.212 0.016 248);
-  --bg-surface-hover: oklch(0.245 0.018 248);
-  --bg-header: oklch(0.15 0.014 248 / 0.88);
+  --bg-canvas: #0f1115;
+  --bg-sidebar: #14171c;
+  --bg-surface: #171a20;
+  --bg-surface-subtle: #1d2129;
+  --bg-surface-hover: #242933;
+  --bg-nav-active: #252a34;
+  --bg-header: rgba(15, 17, 21, 0.92);
 
   /* Ink */
-  --text-primary: oklch(0.955 0.006 85);
-  --text-secondary: oklch(0.79 0.012 248);
-  --text-muted: oklch(0.67 0.014 248);
+  --text-primary: #f4f4f6;
+  --text-secondary: #b6bac4;
+  --text-muted: #9398a5;
 
-  /* Borders & Hairlines */
-  --border-subtle: oklch(0.265 0.016 248);
-  --border-strong: oklch(0.35 0.018 248);
+  /* Borders */
+  --border-subtle: #262a33;
+  --border-strong: #373c48;
 
-  /* Brand & Institutional Accents */
-  --accent-primary: oklch(0.67 0.15 162);
-  --accent-primary-hover: oklch(0.72 0.15 162);
-  --accent-primary-soft: oklch(0.24 0.055 162);
-  --accent-primary-text: oklch(0.82 0.12 162);
+  /* Primary Action */
+  --action-primary-bg: #f4f4f6;
+  --action-primary-hover: #e2e2e7;
+  --action-primary-text: #111315;
 
-  --accent-secondary: oklch(0.70 0.14 235);
-  --accent-secondary-soft: oklch(0.24 0.05 240);
-  --accent-secondary-text: oklch(0.83 0.11 235);
+  /* Verification & Data Status */
+  --status-success-bg: #0c2920;
+  --status-success-text: #6ee7b7;
+  --status-success-border: #134e3a;
 
-  --accent-ochre: oklch(0.76 0.14 72);
-  --accent-ochre-soft: oklch(0.25 0.055 68);
-  --accent-ochre-text: oklch(0.85 0.11 74);
+  --status-warn-bg: #2b210d;
+  --status-warn-text: #fcd34d;
+  --status-warn-border: #523d13;
 
-  --accent-ai: oklch(0.68 0.17 292);
-  --accent-ai-hover: oklch(0.73 0.17 292);
-  --accent-ai-soft: oklch(0.24 0.065 292);
-  --accent-ai-text: oklch(0.84 0.12 292);
+  --status-danger-bg: #2d1215;
+  --status-danger-text: #fca5a5;
+  --status-danger-border: #5c1f24;
 
-  /* Semantic Status */
-  --status-success-bg: oklch(0.23 0.055 160);
-  --status-success-text: oklch(0.82 0.12 160);
-  --status-success-border: oklch(0.38 0.09 160);
-
-  --status-warn-bg: oklch(0.25 0.055 68);
-  --status-warn-text: oklch(0.85 0.11 72);
-  --status-warn-border: oklch(0.40 0.09 68);
-
-  --status-danger-bg: oklch(0.24 0.065 18);
-  --status-danger-text: oklch(0.84 0.12 18);
-  --status-danger-border: oklch(0.42 0.11 18);
-
-  /* Elevation */
-  --shadow-card: 0 1px 2px oklch(0.05 0.01 250 / 0.35), 0 6px 18px oklch(0.05 0.01 250 / 0.25);
-  --shadow-focus: 0 0 0 3px oklch(0.67 0.15 162 / 0.32);
-
-  /* Chart Palette */
-  --chart-grid: oklch(0.26 0.015 248);
-  --chart-axis: oklch(0.70 0.014 248);
-  --chart-tooltip-bg: oklch(0.16 0.016 248);
-  --chart-tooltip-border: oklch(0.32 0.018 248);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-focus: 0 0 0 3px rgba(244, 244, 246, 0.22);
 }
 
 @layer base {
@@ -142,12 +103,12 @@
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    transition: background-color 180ms ease, color 180ms ease;
+    transition: background-color 150ms ease, color 150ms ease;
   }
 
   h1, h2, h3, h4 {
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
 
   p {
@@ -159,7 +120,7 @@
   }
 
   ::selection {
-    background-color: var(--accent-primary-soft);
+    background-color: var(--bg-nav-active);
     color: var(--text-primary);
   }
 
@@ -168,20 +129,16 @@
     box-shadow: var(--shadow-focus);
   }
 
-  /* Custom Scrollbars */
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
   }
   ::-webkit-scrollbar-track {
-    background: var(--bg-canvas);
+    background: transparent;
   }
   ::-webkit-scrollbar-thumb {
     background: var(--border-strong);
     border-radius: 999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--text-muted);
   }
 }
 
@@ -189,17 +146,34 @@
   font-variant-numeric: tabular-nums;
 }
 
-.surface-card {
+.panel-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
-  border-radius: 0.875rem;
+  border-radius: 0.75rem;
 }
 
-.surface-subtle {
-  background-color: var(--bg-surface-subtle);
+.btn-primary {
+  background-color: var(--action-primary-bg);
+  color: var(--action-primary-text);
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, opacity 140ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--action-primary-hover);
+}
+
+.btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
   border: 1px solid var(--border-subtle);
-  border-radius: 0.625rem;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {
