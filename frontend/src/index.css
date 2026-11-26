@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Morocco Data Pulse — Semantic Design Tokens (OKLCH, Light & Dark)
+   Mode: Operate (high scanability, tabular precision, calm authority)
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-canvas: oklch(0.978 0.005 85);
+  --bg-surface: oklch(1 0 0);
+  --bg-surface-subtle: oklch(0.958 0.006 85);
+  --bg-surface-hover: oklch(0.942 0.008 85);
+  --bg-header: oklch(0.992 0.003 85 / 0.88);
+
+  /* Ink */
+  --text-primary: oklch(0.185 0.018 250);
+  --text-secondary: oklch(0.39 0.018 248);
+  --text-muted: oklch(0.49 0.014 248);
+
+  /* Borders & Hairlines */
+  --border-subtle: oklch(0.90 0.008 85);
+  --border-strong: oklch(0.81 0.012 248);
+
+  /* Brand & Institutional Accents */
+  --accent-primary: oklch(0.47 0.13 160);      /* Atlas Emerald */
+  --accent-primary-hover: oklch(0.41 0.13 160);
+  --accent-primary-soft: oklch(0.94 0.04 160);
+  --accent-primary-text: oklch(0.33 0.11 160);
+
+  --accent-secondary: oklch(0.49 0.15 255);    /* Atlantic Cobalt */
+  --accent-secondary-soft: oklch(0.94 0.035 255);
+  --accent-secondary-text: oklch(0.36 0.13 255);
+
+  --accent-ochre: oklch(0.55 0.14 58);         /* Zellige Ochre */
+  --accent-ochre-soft: oklch(0.95 0.045 75);
+  --accent-ochre-text: oklch(0.42 0.12 55);
+
+  --accent-ai: oklch(0.49 0.16 292);           /* Analyst Violet */
+  --accent-ai-hover: oklch(0.43 0.16 292);
+  --accent-ai-soft: oklch(0.94 0.04 292);
+  --accent-ai-text: oklch(0.38 0.14 292);
+
+  /* Semantic Status */
+  --status-success-bg: oklch(0.94 0.045 158);
+  --status-success-text: oklch(0.33 0.11 158);
+  --status-success-border: oklch(0.82 0.08 158);
+
+  --status-warn-bg: oklch(0.95 0.05 78);
+  --status-warn-text: oklch(0.42 0.12 58);
+  --status-warn-border: oklch(0.84 0.09 75);
+
+  --status-danger-bg: oklch(0.95 0.04 18);
+  --status-danger-text: oklch(0.45 0.17 18);
+  --status-danger-border: oklch(0.84 0.09 18);
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px oklch(0.18 0.02 250 / 0.04), 0 4px 12px oklch(0.18 0.02 250 / 0.03);
+  --shadow-focus: 0 0 0 3px oklch(0.47 0.13 160 / 0.28);
+
+  /* Chart Palette */
+  --chart-grid: oklch(0.89 0.008 85);
+  --chart-axis: oklch(0.48 0.015 248);
+  --chart-tooltip-bg: oklch(1 0 0);
+  --chart-tooltip-border: oklch(0.86 0.01 248);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-canvas: oklch(0.135 0.014 248);
+  --bg-surface: oklch(0.178 0.015 248);
+  --bg-surface-subtle: oklch(0.212 0.016 248);
+  --bg-surface-hover: oklch(0.245 0.018 248);
+  --bg-header: oklch(0.15 0.014 248 / 0.88);
+
+  /* Ink */
+  --text-primary: oklch(0.955 0.006 85);
+  --text-secondary: oklch(0.79 0.012 248);
+  --text-muted: oklch(0.67 0.014 248);
+
+  /* Borders & Hairlines */
+  --border-subtle: oklch(0.265 0.016 248);
+  --border-strong: oklch(0.35 0.018 248);
+
+  /* Brand & Institutional Accents */
+  --accent-primary: oklch(0.67 0.15 162);
+  --accent-primary-hover: oklch(0.72 0.15 162);
+  --accent-primary-soft: oklch(0.24 0.055 162);
+  --accent-primary-text: oklch(0.82 0.12 162);
+
+  --accent-secondary: oklch(0.70 0.14 235);
+  --accent-secondary-soft: oklch(0.24 0.05 240);
+  --accent-secondary-text: oklch(0.83 0.11 235);
+
+  --accent-ochre: oklch(0.76 0.14 72);
+  --accent-ochre-soft: oklch(0.25 0.055 68);
+  --accent-ochre-text: oklch(0.85 0.11 74);
+
+  --accent-ai: oklch(0.68 0.17 292);
+  --accent-ai-hover: oklch(0.73 0.17 292);
+  --accent-ai-soft: oklch(0.24 0.065 292);
+  --accent-ai-text: oklch(0.84 0.12 292);
+
+  /* Semantic Status */
+  --status-success-bg: oklch(0.23 0.055 160);
+  --status-success-text: oklch(0.82 0.12 160);
+  --status-success-border: oklch(0.38 0.09 160);
+
+  --status-warn-bg: oklch(0.25 0.055 68);
+  --status-warn-text: oklch(0.85 0.11 72);
+  --status-warn-border: oklch(0.40 0.09 68);
+
+  --status-danger-bg: oklch(0.24 0.065 18);
+  --status-danger-text: oklch(0.84 0.12 18);
+  --status-danger-border: oklch(0.42 0.11 18);
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px oklch(0.05 0.01 250 / 0.35), 0 6px 18px oklch(0.05 0.01 250 / 0.25);
+  --shadow-focus: 0 0 0 3px oklch(0.67 0.15 162 / 0.32);
+
+  /* Chart Palette */
+  --chart-grid: oklch(0.26 0.015 248);
+  --chart-axis: oklch(0.70 0.014 248);
+  --chart-tooltip-bg: oklch(0.16 0.016 248);
+  --chart-tooltip-border: oklch(0.32 0.018 248);
+}
+
+@layer base {
+  html {
+    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  code, pre, .font-mono {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  ::selection {
+    background-color: var(--accent-primary-soft);
+    color: var(--text-primary);
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-focus);
+  }
+
+  /* Custom Scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  border-radius: 0.875rem;
+}
+
+.surface-subtle {
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.625rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
