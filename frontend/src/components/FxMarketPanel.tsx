@@ -54,16 +54,16 @@ export function FxMarketPanel({ fxRates, marketIndices, theme, showTable = false
     backgroundColor: palette.tooltipBg,
     borderColor: palette.tooltipBorder,
     color: palette.tooltipText,
-    borderRadius: "0.625rem",
+    borderRadius: "0.5rem",
     fontSize: "12px",
   };
 
   return (
-    <section aria-label="FX rates and Casablanca Stock Exchange" className="space-y-6">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="surface-card p-5">
+    <section aria-label="FX rates and Casablanca Stock Exchange" className="space-y-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="panel-card p-5">
           <div className="mb-4">
-            <h3 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+            <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
               Bank Al-Maghrib Reference FX Rates (MAD)
             </h3>
             <p className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
@@ -73,23 +73,23 @@ export function FxMarketPanel({ fxRates, marketIndices, theme, showTable = false
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={fxChartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
-                <XAxis dataKey="date" stroke={palette.axis} fontSize={12} />
-                <YAxis stroke={palette.axis} fontSize={12} domain={["auto", "auto"]} />
+                <CartesianGrid vertical={false} stroke={palette.grid} />
+                <XAxis dataKey="date" stroke={palette.axis} fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis stroke={palette.axis} fontSize={11} domain={["auto", "auto"]} tickLine={false} axisLine={false} />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Legend wrapperStyle={{ fontSize: "12px" }} />
-                <Line type="monotone" dataKey="EUR" stroke={palette.cobalt} strokeWidth={2.25} dot={false} />
-                <Line type="monotone" dataKey="USD" stroke={palette.emerald} strokeWidth={2.25} dot={false} />
-                <Line type="monotone" dataKey="GBP" stroke={palette.ochre} strokeWidth={2.25} dot={false} />
+                <Line type="monotone" dataKey="EUR" stroke={palette.primaryLine} strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="USD" stroke={palette.secondaryLine} strokeWidth={2} strokeDasharray="4 4" dot={false} />
+                <Line type="monotone" dataKey="GBP" stroke={palette.seriesEmerald} strokeWidth={2} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="surface-card p-5">
+        <div className="panel-card p-5">
           <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h3 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+              <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
                 Bourse de Casablanca — {selectedIndex}
               </h3>
               <p className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
@@ -130,23 +130,22 @@ export function FxMarketPanel({ fxRates, marketIndices, theme, showTable = false
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={indexData}>
                 <defs>
-                  <linearGradient id="masiFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={palette.emerald} stopOpacity={0.3} />
-                    <stop offset="95%" stopColor={palette.emerald} stopOpacity={0} />
-                  </linearGradient>
+                  <pattern id="masiHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                    <line x1="0" y1="0" x2="0" y2="8" stroke={palette.hatchStroke} strokeWidth="1.5" />
+                  </pattern>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
-                <XAxis dataKey="date" stroke={palette.axis} fontSize={12} />
-                <YAxis stroke={palette.axis} fontSize={12} domain={["auto", "auto"]} />
+                <CartesianGrid vertical={false} stroke={palette.grid} />
+                <XAxis dataKey="date" stroke={palette.axis} fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis stroke={palette.axis} fontSize={11} domain={["auto", "auto"]} tickLine={false} axisLine={false} />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Area
                   type="monotone"
                   dataKey="value"
                   name={selectedIndex}
-                  stroke={palette.emerald}
-                  strokeWidth={2.25}
-                  fillOpacity={1}
-                  fill="url(#masiFill)"
+                  stroke={palette.primaryLine}
+                  strokeWidth={2}
+                  fill="url(#masiHatch)"
+                  fillOpacity={0.9}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -155,9 +154,9 @@ export function FxMarketPanel({ fxRates, marketIndices, theme, showTable = false
       </div>
 
       {showTable && latestByCurrency.size > 0 && (
-        <div className="surface-card p-5">
+        <div className="panel-card p-5">
           <div className="mb-3">
-            <h3 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+            <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
               Latest BKAM Reference Currencies
             </h3>
             <p className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
@@ -165,9 +164,9 @@ export function FxMarketPanel({ fxRates, marketIndices, theme, showTable = false
             </p>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b text-xs uppercase tracking-wider" style={{ borderColor: "var(--border-subtle)", color: "var(--text-muted)" }}>
+                <tr className="border-b uppercase tracking-wider" style={{ borderColor: "var(--border-subtle)", color: "var(--text-muted)" }}>
                   <th className="py-2.5 pr-4">Currency</th>
                   <th className="py-2.5 pr-4">Date</th>
                   <th className="py-2.5 pr-4 text-right">Buy (MAD)</th>
@@ -180,11 +179,11 @@ export function FxMarketPanel({ fxRates, marketIndices, theme, showTable = false
                 {Array.from(latestByCurrency.values()).map((fx) => (
                   <tr key={fx.currency} className="tabular-nums">
                     <td className="py-2.5 pr-4 font-mono font-semibold" style={{ color: "var(--text-primary)" }}>{fx.currency}</td>
-                    <td className="py-2.5 pr-4 text-xs" style={{ color: "var(--text-muted)" }}>{fx.rate_date}</td>
+                    <td className="py-2.5 pr-4" style={{ color: "var(--text-muted)" }}>{fx.rate_date}</td>
                     <td className="py-2.5 pr-4 text-right" style={{ color: "var(--text-secondary)" }}>{fx.buy_rate.toFixed(4)}</td>
                     <td className="py-2.5 pr-4 text-right" style={{ color: "var(--text-secondary)" }}>{fx.sell_rate.toFixed(4)}</td>
                     <td className="py-2.5 pr-4 text-right font-semibold" style={{ color: "var(--text-primary)" }}>{fx.mid_rate.toFixed(4)}</td>
-                    <td className="py-2.5 text-xs" style={{ color: "var(--text-muted)" }}>{fx.data_origin}</td>
+                    <td className="py-2.5" style={{ color: "var(--text-muted)" }}>{fx.data_origin}</td>
                   </tr>
                 ))}
               </tbody>

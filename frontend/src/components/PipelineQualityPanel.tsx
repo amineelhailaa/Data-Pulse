@@ -11,18 +11,18 @@ export function PipelineQualityPanel({ runs, triggering, onTrigger }: Props) {
   const latest = runs[0];
 
   return (
-    <section aria-label="Airflow and Pandas ETL quality monitor" className="surface-card overflow-hidden">
+    <section aria-label="Airflow and Pandas ETL quality monitor" className="panel-card overflow-hidden">
       <div
         className="flex flex-wrap items-center justify-between gap-4 border-b px-5 py-4"
         style={{ borderColor: "var(--border-subtle)" }}
       >
         <div>
-          <h2 className="flex items-center gap-2 text-base font-semibold" style={{ color: "var(--text-primary)" }}>
-            <ShieldCheck className="h-4 w-4" style={{ color: "var(--accent-primary)" }} aria-hidden="true" />
+          <h2 className="flex items-center gap-2 text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
+            <ShieldCheck className="h-4 w-4" style={{ color: "var(--text-secondary)" }} aria-hidden="true" />
             Airflow & Pandas Data Quality Monitor
           </h2>
           <p className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
-            Daily Airflow orchestration, Pandas deduplication, format normalization & provenance audit
+            Daily Airflow orchestration, Pandas deduplication, format normalization & source provenance
           </p>
         </div>
 
@@ -30,8 +30,7 @@ export function PipelineQualityPanel({ runs, triggering, onTrigger }: Props) {
           type="button"
           disabled={triggering}
           onClick={() => onTrigger("auto")}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold text-white transition disabled:opacity-50"
-          style={{ backgroundColor: "var(--accent-primary)" }}
+          className="btn-primary inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold disabled:opacity-50"
         >
           <Play className="h-3.5 w-3.5" aria-hidden="true" />
           {triggering ? "Running ETL..." : "Run Pipeline Now"}
@@ -45,38 +44,38 @@ export function PipelineQualityPanel({ runs, triggering, onTrigger }: Props) {
         >
           <div className="p-4" style={{ borderColor: "var(--border-subtle)" }}>
             <div className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>Quality Score</div>
-            <div className="tabular-nums mt-1 text-xl font-bold" style={{ color: "var(--status-success-text)" }}>
+            <div className="tabular-nums mt-1 text-xl font-semibold" style={{ color: "var(--status-success-text)" }}>
               {latest.quality_score}%
             </div>
           </div>
           <div className="p-4" style={{ borderColor: "var(--border-subtle)" }}>
             <div className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>Extracted</div>
-            <div className="tabular-nums mt-1 text-xl font-bold" style={{ color: "var(--text-primary)" }}>
+            <div className="tabular-nums mt-1 text-xl font-semibold" style={{ color: "var(--text-primary)" }}>
               {latest.records_extracted}
             </div>
           </div>
           <div className="p-4" style={{ borderColor: "var(--border-subtle)" }}>
             <div className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>Cleaned & Loaded</div>
-            <div className="tabular-nums mt-1 text-xl font-bold" style={{ color: "var(--text-primary)" }}>
+            <div className="tabular-nums mt-1 text-xl font-semibold" style={{ color: "var(--text-primary)" }}>
               {latest.records_cleaned}
             </div>
           </div>
           <div className="p-4" style={{ borderColor: "var(--border-subtle)" }}>
             <div className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>Duplicates Removed</div>
-            <div className="tabular-nums mt-1 text-xl font-bold" style={{ color: "var(--accent-secondary-text)" }}>
+            <div className="tabular-nums mt-1 text-xl font-semibold" style={{ color: "var(--text-primary)" }}>
               {latest.duplicates_removed}
             </div>
           </div>
           <div className="p-4" style={{ borderColor: "var(--border-subtle)" }}>
             <div className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>Nulls / Formats Fixed</div>
-            <div className="tabular-nums mt-1 text-xl font-bold" style={{ color: "var(--accent-ochre-text)" }}>
+            <div className="tabular-nums mt-1 text-xl font-semibold" style={{ color: "var(--text-primary)" }}>
               {latest.nulls_fixed}
             </div>
           </div>
         </div>
       )}
 
-      <div className="p-5 space-y-5">
+      <div className="space-y-5 p-5">
         {latest?.details?.sources && (
           <div>
             <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>

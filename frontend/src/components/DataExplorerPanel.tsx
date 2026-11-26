@@ -1,15 +1,29 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Download, Search } from "lucide-react";
 import type { Indicator } from "../types";
 
 interface Props {
   indicators: Indicator[];
+  externalSourceFilter?: string;
+  externalSearchQuery?: string;
 }
 
-export function DataExplorerPanel({ indicators }: Props) {
-  const [sourceFilter, setSourceFilter] = useState("ALL");
+export function DataExplorerPanel({
+  indicators,
+  externalSourceFilter = "ALL",
+  externalSearchQuery = "",
+}: Props) {
+  const [sourceFilter, setSourceFilter] = useState(externalSourceFilter);
   const [categoryFilter, setCategoryFilter] = useState("ALL");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(externalSearchQuery);
+
+  useEffect(() => {
+    setSourceFilter(externalSourceFilter);
+  }, [externalSourceFilter]);
+
+  useEffect(() => {
+    setQuery(externalSearchQuery);
+  }, [externalSearchQuery]);
 
   const sources = useMemo(
     () => Array.from(new Set(indicators.map((i) => i.source))).sort(),
@@ -50,13 +64,13 @@ export function DataExplorerPanel({ indicators }: Props) {
   };
 
   return (
-    <section aria-label="Indicator explorer" className="surface-card overflow-hidden">
+    <section aria-label="Indicator explorer" className="panel-card overflow-hidden">
       <div
         className="flex flex-wrap items-center justify-between gap-4 border-b px-5 py-4"
         style={{ borderColor: "var(--border-subtle)" }}
       >
         <div>
-          <h2 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+          <h2 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
             Cleaned Indicators Explorer
           </h2>
           <p className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
@@ -73,11 +87,11 @@ export function DataExplorerPanel({ indicators }: Props) {
             />
             <input
               type="search"
-              aria-label="Search indicators"
+              aria-label="Filter indicators"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter indicator or code..."
-              className="min-h-[38px] rounded-lg pl-8 pr-3 text-xs"
+              className="min-h-[36px] rounded-lg pl-8 pr-3 text-xs"
               style={{
                 backgroundColor: "var(--bg-surface-subtle)",
                 border: "1px solid var(--border-subtle)",
@@ -90,7 +104,7 @@ export function DataExplorerPanel({ indicators }: Props) {
             aria-label="Filter by source"
             value={sourceFilter}
             onChange={(e) => setSourceFilter(e.target.value)}
-            className="min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium"
+            className="min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium"
             style={{
               backgroundColor: "var(--bg-surface-subtle)",
               border: "1px solid var(--border-subtle)",
@@ -107,7 +121,7 @@ export function DataExplorerPanel({ indicators }: Props) {
             aria-label="Filter by category"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium"
+            className="min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium"
             style={{
               backgroundColor: "var(--bg-surface-subtle)",
               border: "1px solid var(--border-subtle)",
@@ -124,12 +138,7 @@ export function DataExplorerPanel({ indicators }: Props) {
             type="button"
             onClick={handleExportCsv}
             disabled={filtered.length === 0}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition disabled:opacity-50"
-            style={{
-              backgroundColor: "var(--bg-surface-subtle)",
-              border: "1px solid var(--border-subtle)",
-              color: "var(--text-primary)",
-            }}
+            className="btn-secondary inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Export CSV
@@ -149,14 +158,13 @@ export function DataExplorerPanel({ indicators }: Props) {
               setCategoryFilter("ALL");
               setQuery("");
             }}
-            className="mt-3 rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
-            style={{ backgroundColor: "var(--accent-primary)" }}
+            className="btn-primary mt-3 rounded-lg px-3 py-1.5 text-xs font-semibold"
           >
             Reset Filters
           </button>
         </div>
       ) : (
-        <div className="max-h-[460px] overflow-auto">
+        <div className="max-h-[480px] overflow-auto">
           <table className="w-full text-left text-xs">
             <thead className="sticky top-0" style={{ backgroundColor: "var(--bg-surface-subtle)" }}>
               <tr className="border-b uppercase tracking-wider" style={{ borderColor: "var(--border-subtle)", color: "var(--text-muted)" }}>

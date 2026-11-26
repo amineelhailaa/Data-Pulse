@@ -38,57 +38,57 @@ export function MacroCharts({ indicators, theme }: Props) {
     backgroundColor: palette.tooltipBg,
     borderColor: palette.tooltipBorder,
     color: palette.tooltipText,
-    borderRadius: "0.625rem",
+    borderRadius: "0.5rem",
     fontSize: "12px",
   };
 
   return (
-    <section aria-label="Macroeconomic trends" className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <div className="surface-card p-5">
+    <section aria-label="Macroeconomic trends" className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="panel-card p-5">
         <div className="mb-4">
-          <h3 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+          <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
             Real GDP Growth (%)
           </h3>
           <p className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
-            Cross-institutional comparison: World Bank vs IMF WEO vs HCP Morocco
+            World Bank vs IMF WEO vs HCP Morocco
           </p>
         </div>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={growthData}>
-              <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
-              <XAxis dataKey="period" stroke={palette.axis} fontSize={12} />
-              <YAxis stroke={palette.axis} fontSize={12} unit="%" />
+              <CartesianGrid vertical={false} stroke={palette.grid} />
+              <XAxis dataKey="period" stroke={palette.axis} fontSize={11} tickLine={false} axisLine={false} />
+              <YAxis stroke={palette.axis} fontSize={11} unit="%" tickLine={false} axisLine={false} />
               <Tooltip contentStyle={tooltipStyle} />
               <Legend wrapperStyle={{ fontSize: "12px" }} />
-              <Line type="monotone" dataKey="worldBank" name="World Bank" stroke={palette.cobalt} strokeWidth={2.25} dot={{ r: 3 }} />
-              <Line type="monotone" dataKey="imf" name="IMF WEO" stroke={palette.emerald} strokeWidth={2.25} dot={{ r: 3 }} />
-              <Line type="monotone" dataKey="hcp" name="HCP" stroke={palette.ochre} strokeWidth={2.25} dot={{ r: 3 }} />
+              <Line type="monotone" dataKey="worldBank" name="World Bank" stroke={palette.secondaryLine} strokeWidth={2} dot={{ r: 3 }} />
+              <Line type="monotone" dataKey="imf" name="IMF WEO" stroke={palette.primaryLine} strokeWidth={2} strokeDasharray="4 4" dot={{ r: 3 }} />
+              <Line type="monotone" dataKey="hcp" name="HCP" stroke={palette.seriesEmerald} strokeWidth={2} dot={{ r: 3 }} />
             </LineChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      <div className="surface-card p-5">
+      <div className="panel-card p-5">
         <div className="mb-4">
-          <h3 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+          <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
             CPI Inflation Rate (%)
           </h3>
           <p className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
-            Annual consumer price variation across national and multilateral sources
+            Annual consumer price variation across institutions
           </p>
         </div>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={inflationData}>
-              <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
-              <XAxis dataKey="period" stroke={palette.axis} fontSize={12} />
-              <YAxis stroke={palette.axis} fontSize={12} unit="%" />
+              <CartesianGrid vertical={false} stroke={palette.grid} />
+              <XAxis dataKey="period" stroke={palette.axis} fontSize={11} tickLine={false} axisLine={false} />
+              <YAxis stroke={palette.axis} fontSize={11} unit="%" tickLine={false} axisLine={false} />
               <Tooltip contentStyle={tooltipStyle} />
               <Legend wrapperStyle={{ fontSize: "12px" }} />
-              <Line type="monotone" dataKey="worldBank" name="World Bank" stroke={palette.violet} strokeWidth={2.25} dot={{ r: 3 }} />
-              <Line type="monotone" dataKey="imf" name="IMF WEO" stroke={palette.coral} strokeWidth={2.25} dot={{ r: 3 }} />
-              <Line type="monotone" dataKey="hcp" name="HCP" stroke={palette.emerald} strokeWidth={2.25} dot={{ r: 3 }} />
+              <Line type="monotone" dataKey="worldBank" name="World Bank" stroke={palette.secondaryLine} strokeWidth={2} dot={{ r: 3 }} />
+              <Line type="monotone" dataKey="imf" name="IMF WEO" stroke={palette.primaryLine} strokeWidth={2} strokeDasharray="4 4" dot={{ r: 3 }} />
+              <Line type="monotone" dataKey="hcp" name="HCP" stroke={palette.seriesAmber} strokeWidth={2} dot={{ r: 3 }} />
             </LineChart>
           </ResponsiveContainer>
         </div>

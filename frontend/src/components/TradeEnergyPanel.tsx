@@ -51,56 +51,56 @@ export function TradeEnergyPanel({ indicators, theme }: Props) {
     backgroundColor: palette.tooltipBg,
     borderColor: palette.tooltipBorder,
     color: palette.tooltipText,
-    borderRadius: "0.625rem",
+    borderRadius: "0.5rem",
     fontSize: "12px",
   };
 
   return (
-    <section aria-label="External trade and energy transition" className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <div className="surface-card p-5">
+    <section aria-label="External trade and energy transition" className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="panel-card p-5">
         <div className="mb-4">
-          <h3 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+          <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
             External Trade & MRE Remittances
           </h3>
           <p className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
-            Office des Changes · Goods exports, imports & diaspora transfers (Billion MAD)
+            Office des Changes · Exports, imports & transfers (Billion MAD)
           </p>
         </div>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={tradeData}>
-              <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
-              <XAxis dataKey="period" stroke={palette.axis} fontSize={12} />
-              <YAxis stroke={palette.axis} fontSize={12} />
+              <CartesianGrid vertical={false} stroke={palette.grid} />
+              <XAxis dataKey="period" stroke={palette.axis} fontSize={11} tickLine={false} axisLine={false} />
+              <YAxis stroke={palette.axis} fontSize={11} tickLine={false} axisLine={false} />
               <Tooltip contentStyle={tooltipStyle} />
               <Legend wrapperStyle={{ fontSize: "12px" }} />
-              <Bar dataKey="exports" name="Exports" fill={palette.emerald} radius={[4, 4, 0, 0]} />
-              <Bar dataKey="imports" name="Imports" fill={palette.coral} radius={[4, 4, 0, 0]} />
-              <Bar dataKey="mre" name="MRE Remittances" fill={palette.cobalt} radius={[4, 4, 0, 0]} />
+              <Bar dataKey="exports" name="Exports" fill={palette.primaryLine} radius={[4, 4, 0, 0]} />
+              <Bar dataKey="imports" name="Imports" fill={palette.secondaryLine} radius={[4, 4, 0, 0]} />
+              <Bar dataKey="mre" name="MRE Remittances" fill={palette.seriesEmerald} radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      <div className="surface-card p-5">
+      <div className="panel-card p-5">
         <div className="mb-4">
-          <h3 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+          <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
             Energy Transition Trajectory
           </h3>
           <p className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
-            Ministry of Energy · Renewable installed share vs import dependency (%)
+            Ministry of Energy · Renewable share vs import dependency (%)
           </p>
         </div>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={energyData}>
-              <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
-              <XAxis dataKey="period" stroke={palette.axis} fontSize={12} />
-              <YAxis stroke={palette.axis} fontSize={12} unit="%" />
+              <CartesianGrid vertical={false} stroke={palette.grid} />
+              <XAxis dataKey="period" stroke={palette.axis} fontSize={11} tickLine={false} axisLine={false} />
+              <YAxis stroke={palette.axis} fontSize={11} unit="%" tickLine={false} axisLine={false} />
               <Tooltip contentStyle={tooltipStyle} />
               <Legend wrapperStyle={{ fontSize: "12px" }} />
-              <Line type="monotone" dataKey="renewables" name="Renewables Share (%)" stroke={palette.emerald} strokeWidth={2.5} dot={{ r: 3 }} />
-              <Line type="monotone" dataKey="dependency" name="Import Dependency (%)" stroke={palette.ochre} strokeWidth={2.5} dot={{ r: 3 }} />
+              <Line type="monotone" dataKey="renewables" name="Renewables Share (%)" stroke={palette.seriesEmerald} strokeWidth={2.25} dot={{ r: 3 }} />
+              <Line type="monotone" dataKey="dependency" name="Import Dependency (%)" stroke={palette.primaryLine} strokeWidth={2} strokeDasharray="4 4" dot={{ r: 3 }} />
             </LineChart>
           </ResponsiveContainer>
         </div>

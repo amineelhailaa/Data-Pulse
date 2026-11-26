@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, Sparkles } from "lucide-react";
+import { AlertTriangle, CheckCircle2, FileCheck2 } from "lucide-react";
 import type { AiSummaryResponse } from "../types";
 
 interface Props {
@@ -15,18 +15,18 @@ export function AiAnalystPanel({ latestSummary, loading, onGenerate }: Props) {
   const scoreOk = (latestSummary?.grounding_score ?? 0) >= 90;
 
   return (
-    <section aria-label="AI economic analyst and fact-checker" className="surface-card overflow-hidden">
+    <section aria-label="Verified economic summary and database audit" className="panel-card overflow-hidden">
       <div
         className="flex flex-wrap items-center justify-between gap-4 border-b px-5 py-4"
         style={{ borderColor: "var(--border-subtle)" }}
       >
         <div>
-          <h2 className="flex items-center gap-2 text-base font-semibold" style={{ color: "var(--text-primary)" }}>
-            <Sparkles className="h-4 w-4" style={{ color: "var(--accent-ai)" }} aria-hidden="true" />
-            Gemini AI Analyst & PostgreSQL Fact-Checker
+          <h2 className="flex items-center gap-2 text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
+            <FileCheck2 className="h-4 w-4" style={{ color: "var(--text-secondary)" }} aria-hidden="true" />
+            Executive Brief & PostgreSQL Verification
           </h2>
           <p className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
-            Drafts an executive brief via Google Gemini API and verifies every cited number against PostgreSQL
+            Generates a structured brief via Gemini API and audits every cited number against stored database rows
           </p>
         </div>
 
@@ -35,7 +35,7 @@ export function AiAnalystPanel({ latestSummary, loading, onGenerate }: Props) {
             aria-label="Brief topic"
             value={topic}
             onChange={(e) => setTopic(e.target.value as typeof topic)}
-            className="min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium"
+            className="min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium"
             style={{
               backgroundColor: "var(--bg-surface-subtle)",
               border: "1px solid var(--border-subtle)",
@@ -52,7 +52,7 @@ export function AiAnalystPanel({ latestSummary, loading, onGenerate }: Props) {
             aria-label="Brief language"
             value={language}
             onChange={(e) => setLanguage(e.target.value as typeof language)}
-            className="min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium"
+            className="min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium"
             style={{
               backgroundColor: "var(--bg-surface-subtle)",
               border: "1px solid var(--border-subtle)",
@@ -67,23 +67,23 @@ export function AiAnalystPanel({ latestSummary, loading, onGenerate }: Props) {
             type="button"
             disabled={loading}
             onClick={() => onGenerate(topic, language)}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold text-white transition disabled:opacity-50"
-            style={{
-              backgroundColor: "var(--accent-ai)",
-            }}
+            className="btn-primary inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold disabled:opacity-50"
           >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            {loading ? "Generating & Verifying..." : "Generate Verified Brief"}
+            <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+            {loading ? "Verifying..." : "Generate & Verify"}
           </button>
         </div>
       </div>
 
       {latestSummary ? (
-        <div className="grid grid-cols-1 divide-y lg:grid-cols-12 lg:divide-x lg:divide-y-0" style={{ borderColor: "var(--border-subtle)" }}>
+        <div
+          className="grid grid-cols-1 divide-y lg:grid-cols-12 lg:divide-x lg:divide-y-0"
+          style={{ borderColor: "var(--border-subtle)" }}
+        >
           <div className="p-5 lg:col-span-7">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span style={{ color: "var(--text-muted)" }}>
-                Model: <strong style={{ color: "var(--text-primary)" }}>{latestSummary.model_name}</strong>
+                Model: <strong className="font-mono" style={{ color: "var(--text-primary)" }}>{latestSummary.model_name}</strong>
               </span>
               <span
                 className="tabular-nums rounded-full px-2.5 py-0.5 font-semibold"
@@ -106,26 +106,19 @@ export function AiAnalystPanel({ latestSummary, loading, onGenerate }: Props) {
 
           <div className="p-5 lg:col-span-5" style={{ backgroundColor: "var(--bg-surface-subtle)" }}>
             <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-              Numeric Claim Verification Audit
+              Numeric Claim Audit
             </h3>
             {latestSummary.claims.length === 0 ? (
               <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-                No numeric figures extracted from this summary.
+                No numeric figures extracted from this brief.
               </p>
             ) : (
-              <ul className="max-h-72 space-y-2.5 overflow-y-auto pr-1">
+              <div className="max-h-72 overflow-y-auto divide-y" style={{ borderColor: "var(--border-subtle)" }}>
                 {latestSummary.claims.map((c, idx) => {
                   const ok = c.status === "verified" || c.status === "rounded_match";
                   return (
-                    <li
-                      key={`${c.cited_text}-${idx}`}
-                      className="rounded-lg px-3 py-2.5 text-xs"
-                      style={{
-                        backgroundColor: "var(--bg-surface)",
-                        border: `1px solid ${ok ? "var(--status-success-border)" : "var(--status-danger-border)"}`,
-                      }}
-                    >
-                      <div className="flex items-center justify-between gap-2">
+                    <div key={`${c.cited_text}-${idx}`} className="py-2.5 first:pt-0 last:pb-0">
+                      <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="tabular-nums font-semibold" style={{ color: "var(--text-primary)" }}>
                           {c.cited_text}
                         </span>
@@ -149,16 +142,16 @@ export function AiAnalystPanel({ latestSummary, loading, onGenerate }: Props) {
                           </strong>
                         </div>
                       )}
-                    </li>
+                    </div>
                   );
                 })}
-              </ul>
+              </div>
             )}
           </div>
         </div>
       ) : (
         <div className="p-6 text-center text-sm" style={{ color: "var(--text-muted)" }}>
-          Select a focus area and click <strong>Generate Verified Brief</strong> to audit an AI summary against PostgreSQL.
+          Select a focus area above or click <strong>Verify Brief</strong> on any domain card to audit figures against PostgreSQL.
         </div>
       )}
     </section>
