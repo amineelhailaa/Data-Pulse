@@ -41,12 +41,14 @@ def generate_groq_summary(
 ) -> tuple[str, str, str]:
     """Call Groq OpenAI-compatible chat completions endpoint."""
     prompt = build_grounded_prompt(evidence, topic, language)
-    payload = {
+    payload: dict[str, Any] = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.1,
-        "max_tokens": 700,
+        "max_completion_tokens": 2500,
     }
+    if "gpt-oss" in model.lower():
+        payload["reasoning_effort"] = "low"
     headers = {
         "Authorization": f"Bearer {api_key.strip()}",
         "Content-Type": "application/json",
@@ -61,9 +63,12 @@ def generate_groq_summary(
     if not choices:
         raise ValueError(f"Groq returned no choices: {data}")
 
-    text = str(choices[0].get("message", {}).get("content", "")).strip()
+    choice = choices[0]
+    message = choice.get("message", {})
+    text = str(message.get("content") or "").strip()
     if not text:
-        raise ValueError("Groq returned empty summary text")
+        finish_reason = choice.get("finish_reason")
+        raise ValueError(f"Groq returned empty summary text (finish_reason={finish_reason})")
 
     return text, model, "groq_api"
 

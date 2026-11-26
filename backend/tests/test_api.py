@@ -120,6 +120,8 @@ def test_groq_summary_integration_and_verification(tmp_path, monkeypatch):
         assert captured["url"] == "https://api.groq.com/openai/v1/chat/completions"
         assert captured["headers"]["Authorization"] == "Bearer gsk_test_key"
         assert captured["json"]["model"] == "openai/gpt-oss-120b"
+        assert captured["json"]["max_completion_tokens"] == 2500
+        assert captured["json"]["reasoning_effort"] == "low"
 
     get_backend_settings.cache_clear()
     get_pipeline_settings.cache_clear()
